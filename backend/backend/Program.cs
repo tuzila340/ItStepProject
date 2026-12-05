@@ -1,47 +1,58 @@
 using backend.Data;
 using backend.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services
+    .AddIdentityApiEndpoints<ApplicationUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+    })
+    .AddEntityFrameworkStores<AppDbContext>();
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
 
-app.MapPost("/register", async (RegisterDto registerDto, AppDbContext dbContext) =>
+app.MapPost("/register", async (RegisterDto registerDto, UserManager<ApplicationUser> userManager) =>
 {
-    var user = new User
+    var user = new ApplicationUser
     {
-        Username = registerDto.username,
-        Email = registerDto.email,
-        Password = registerDto.password
+        UserName = registerDto.username,
+        Email = registerDto.email
     };
 
-    dbContext.Users.Add(user);
-    await dbContext.SaveChangesAsync();
+    var result = await userManager.CreateAsync(user, registerDto.password);
 
-    return Results.Created($"/users/{user.Id}", user);
+    if (!result.Succeeded)
+    {
+        return Results.BadRequest(result.Errors);
+    }
+
+    return Results.Ok();
 });
 
-app.MapPost("/login", async (LoginDto loginDto, AppDbContext dbContext) =>
-{
-    var user = await dbContext.Users
-        .FirstOrDefaultAsync(u => u.Username == loginDto.username && u.Password == loginDto.password);
 
-    if (user is null)
+app.MapPost("/login", async (LoginDto loginDto, SignInManager<ApplicationUser> signInManager) =>
+{
+    var result = await signInManager.PasswordSignInAsync(loginDto.username, loginDto.password, false, false);
+
+    if (!result.Succeeded)
     {
         return Results.Unauthorized();
     }
 
-    return Results.Ok(user);
+    return Results.Ok();
 });
 
-
 app.Run();
+
+
 
 public record RegisterDto(string username, string email, string password);
 public record LoginDto(string username, string password);

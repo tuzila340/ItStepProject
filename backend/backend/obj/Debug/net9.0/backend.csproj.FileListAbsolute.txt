@@ -141,3 +141,4 @@
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/backend.pdb
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/backend.genruntimeconfig.cache
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/ref/backend.dll
+/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/bin/Debug/net9.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
