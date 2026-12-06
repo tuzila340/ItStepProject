@@ -33,6 +33,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseCors("frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
