@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LoaderCircle, CheckCircle2 } from "lucide-react";
-import { mockRegister } from "./mockAuth";
+import { getAuthErrorMessage, register } from "./authApi";
 import type { RegistrationData } from "./types";
 
 export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
@@ -22,8 +22,8 @@ export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
     setErrors(next);
     if (Object.keys(next).length) return;
     setStatus("loading");
-    try { await mockRegister({ email: email.trim(), password, confirmPassword } satisfies RegistrationData); setStatus("success"); onSuccess(); }
-    catch { setStatus("idle"); setErrors({ email: "Sign-up failed. Please try again." }); }
+    try { await register({ email: email.trim(), password, confirmPassword } satisfies RegistrationData); setStatus("success"); onSuccess(); }
+    catch (error: unknown) { setStatus("idle"); setErrors({ email: getAuthErrorMessage(error, "Sign-up failed. Please try again.") }); }
   }
 
   return <form className="auth-form" onSubmit={submit} noValidate>

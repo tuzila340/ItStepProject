@@ -17,6 +17,8 @@ type AddEntryDialogProps = {
   initialType?: "Found" | "Lost";
 };
 
+const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:5288";
+
 const addEntrySchema = yup.object({
   title: yup.string().trim().required("Title is required"),
   description: yup.string().trim(),
@@ -62,7 +64,7 @@ function FoundItemDialog({
   const onSubmit = async (data: AddEntryFormData) => {
     try {
       await axios.post(
-        "http://localhost:5288/addItem",
+        `${apiUrl}/addItem`,
         {
           name: data.title,
           description: data.description,

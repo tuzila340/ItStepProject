@@ -8,4 +8,6 @@ public class Item
     public string ItemType { get; set; }
     public string ItemCategory { get; set; }
     public string ItemLocation { get; set; }
+    public string UserId { get; set; }
+    public ApplicationUser User { get; set; }
 }

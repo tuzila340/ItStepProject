@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using backend.Data;
 using backend.Models;
 using Microsoft.AspNetCore.Identity;
@@ -16,10 +17,15 @@ builder.Services
     })
     .AddEntityFrameworkStores<AppDbContext>();
 
+builder.Services.AddAuthorization();
+
+var frontendOrigin =
+    builder.Configuration["FrontendOrigin"] ?? "http://localhost:5173";
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("frontend", policy =>
-        policy.WithOrigins("http://localhost:5173")
+        policy.WithOrigins(frontendOrigin)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials());
@@ -27,13 +33,14 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-app.UseCors("frontend");
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapPost("/register", async (RegisterDto registerDto, UserManager<ApplicationUser> userManager) =>
 {
     var user = new ApplicationUser
     {
-        UserName = registerDto.username,
+        UserName = registerDto.email,
         Email = registerDto.email
     };
 
@@ -47,10 +54,15 @@ app.MapPost("/register", async (RegisterDto registerDto, UserManager<Application
     return Results.Ok();
 });
 
-
-app.MapPost("/login", async (LoginDto loginDto, SignInManager<ApplicationUser> signInManager) =>
+app.MapPost("/login", async (
+    LoginDto loginDto,
+    SignInManager<ApplicationUser> signInManager) =>
 {
-    var result = await signInManager.PasswordSignInAsync(loginDto.username, loginDto.password, false, false);
+    var result = await signInManager.PasswordSignInAsync(
+        loginDto.email,
+        loginDto.password,
+        isPersistent: false,
+        lockoutOnFailure: false);
 
     if (!result.Succeeded)
     {
@@ -60,35 +72,70 @@ app.MapPost("/login", async (LoginDto loginDto, SignInManager<ApplicationUser> s
     return Results.Ok();
 });
 
+app.MapPost("/logout", async (SignInManager<ApplicationUser> signInManager) =>
+{
+    await signInManager.SignOutAsync();
+    return Results.Ok();
+});
+
+app.MapGet("/me", async (
+    ClaimsPrincipal principal,
+    UserManager<ApplicationUser> users) =>
+{
+    var user = await users.GetUserAsync(principal);
+    return user is null
+        ? Results.Unauthorized()
+        : Results.Ok(new { user.Email });
+});
+
+
 app.MapGet("/Item", async (AppDbContext dbContext) =>
 {
-    var items = await dbContext.Items.ToListAsync();
+    var items = await dbContext.Items
+        .Include(item => item.User)
+        .Select(item => new
+        {
+            item.Id,
+            item.Name,
+            item.Description,
+            item.ItemType,
+            item.ItemCategory,
+            item.ItemLocation,
+            AuthorName = item.User.UserName
+        })
+        .ToListAsync();
+
     return Results.Ok(items);
 });
 
-app.MapPost("/addItem", async (AddItemDto addItemDto, AppDbContext dbContext) =>
+app.MapPost("/addItem", async (
+    AddItemDto dto,
+    ClaimsPrincipal principal,
+    UserManager<ApplicationUser> users,
+    AppDbContext db) =>
 {
-    var newItem = new Item
+    var user = await users.GetUserAsync(principal);
+    if (user is null) return Results.Unauthorized();
+
+    db.Items.Add(new Item
     {
-        Name = addItemDto.Name,
-        Description = addItemDto.Description,
-        ItemCategory = addItemDto.ItemCategory,
-        ItemType = addItemDto.ItemType,
-        ItemLocation = addItemDto.ItemLocation
-    };
+        Name = dto.Name,
+        Description = dto.Description,
+        ItemCategory = dto.ItemCategory,
+        ItemType = dto.ItemType,
+        ItemLocation = dto.ItemLocation,
+        UserId = user.Id,
+    });
 
-    dbContext.Items.Add(newItem);
-    await dbContext.SaveChangesAsync();
-
+    await db.SaveChangesAsync();
     return Results.Ok();
-
 });
 
 app.Run();
 
 
 
-public record RegisterDto(string username, string email, string password);
-public record LoginDto(string username, string password);
+public record RegisterDto(string email, string password);
+public record LoginDto(string email, string password);
 
 public record AddItemDto(string Name, string Description, string ItemCategory, string ItemType, string ItemLocation);

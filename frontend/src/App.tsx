@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { UserRound } from "lucide-react";
 import AuthDialog from "./auth/AuthDialog";
+import { getCurrentUser, logout } from "./auth/authApi";
 import type { AuthMode } from "./auth/types";
 
 type UserData = {
@@ -13,7 +14,10 @@ type UserData = {
   itemCategory: string;
   itemType: string;
   itemLocation: string;
+  authorName: string;
 };
+
+const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:5288";
 
 function App() {
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
@@ -26,10 +30,9 @@ function App() {
 
   const fetchUserData = async () => {
     try {
-      const response = await axios.get<UserData[]>(
-        "http://localhost:5288/Item",
-        { withCredentials: true },
-      );
+      const response = await axios.get<UserData[]>(`${apiUrl}/Item`, {
+        withCredentials: true,
+      });
       setData(response.data);
     } catch (err) {
       setData([]);
@@ -45,6 +48,11 @@ function App() {
 
   useEffect(() => {
     refreshData();
+    void getCurrentUser()
+      .then(setIsAuthenticated)
+      .catch((err: unknown) => {
+        console.error("Error restoring authentication:", err);
+      });
   }, []);
   return (
     <>
@@ -78,7 +86,12 @@ function App() {
 
           <div className="nav-actions">
             {!isAuthenticated ? (
-              <button className="btn btn-primary" onClick={() => setAuthMode("login")}>Sign In</button>
+              <button
+                className="btn btn-primary"
+                onClick={() => setAuthMode("login")}
+              >
+                Sign In
+              </button>
             ) : (
               <div className="profile-menu-wrap">
                 <button
@@ -92,10 +105,21 @@ function App() {
                 </button>
                 {isProfileMenuOpen && (
                   <div className="profile-menu">
-                    <button type="button" onClick={() => {
-                      setIsAuthenticated(false);
-                      setIsProfileMenuOpen(false);
-                    }}>Sign Out</button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void logout()
+                          .then(() => {
+                            setIsAuthenticated(false);
+                            setIsProfileMenuOpen(false);
+                          })
+                          .catch((err: unknown) => {
+                            console.error("Error signing out:", err);
+                          });
+                      }}
+                    >
+                      Sign Out
+                    </button>
                   </div>
                 )}
               </div>
@@ -285,35 +309,36 @@ function App() {
               <p>New lost and found reports will appear here.</p>
             </div>
           ) : (
-          <div id="itemsGrid" className="items-grid">
-            {data.map((item) => (
-              <div key={item.id} className="item-card">
-                <div className="item-card-header">
-                  <span
-                    className={`badge ${
-                      item.itemType === "Lost" ? "badge-lost" : "badge-found"
-                    }`}
+            <div id="itemsGrid" className="items-grid">
+              {data.map((item) => (
+                <div key={item.id} className="item-card">
+                  <div className="item-card-header">
+                    <span
+                      className={`badge ${
+                        item.itemType === "Lost" ? "badge-lost" : "badge-found"
+                      }`}
+                    >
+                      {item.itemType}
+                    </span>
+                  </div>
+                  <h3 className="item-title">{item.name}</h3>
+                  <p>{item.description}</p>
+                  <p className="item-category">
+                    {item.itemCategory === "Documents"
+                      ? "Documents & IDs"
+                      : item.itemCategory}
+                  </p>
+                  <p className="item-location">{item.itemLocation}</p>
+                  <p className="item-author">Автор: {item.authorName}</p>
+                  <button
+                    className="btn btn-outline btn-sm"
+                    // onclick="openClaimModal(item.id)"
                   >
-                    {item.itemType}
-                  </span>
+                    View Details
+                  </button>
                 </div>
-                <h3 className="item-title">{item.name}</h3>
-                <p>{item.description}</p>
-                <p className="item-category">
-                  {item.itemCategory === "Documents"
-                    ? "Documents & IDs"
-                    : item.itemCategory}
-                </p>
-                <p className="item-location">{item.itemLocation}</p>
-                <button
-                  className="btn btn-outline btn-sm"
-                  // onclick="openClaimModal(item.id)"
-                >
-                  View Details
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
           )}
         </div>
       </section>
@@ -518,11 +543,17 @@ function App() {
           onSave={refreshData}
         />
       )}
-      {authMode && <AuthDialog initialMode={authMode} onClose={() => setAuthMode(null)} onSuccess={() => {
-        setIsAuthenticated(true);
-        setIsProfileMenuOpen(false);
-        setAuthMode(null);
-      }} />}
+      {authMode && (
+        <AuthDialog
+          initialMode={authMode}
+          onClose={() => setAuthMode(null)}
+          onSuccess={() => {
+            setIsAuthenticated(true);
+            setIsProfileMenuOpen(false);
+            setAuthMode(null);
+          }}
+        />
+      )}
     </>
   );
 }

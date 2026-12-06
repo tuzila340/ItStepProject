@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LoaderCircle, CheckCircle2 } from "lucide-react";
-import { mockLogin } from "./mockAuth";
+import { getAuthErrorMessage, login } from "./authApi";
 import type { Credentials } from "./types";
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
@@ -19,8 +19,8 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
     setErrors(next);
     if (Object.keys(next).length) return;
     setStatus("loading");
-    try { await mockLogin({ email: email.trim(), password } satisfies Credentials); setStatus("success"); onSuccess(); }
-    catch { setStatus("idle"); setErrors({ password: "Sign-in failed. Please try again." }); }
+    try { await login({ email: email.trim(), password } satisfies Credentials); setStatus("success"); onSuccess(); }
+    catch (error: unknown) { setStatus("idle"); setErrors({ password: getAuthErrorMessage(error, "Sign-in failed. Please try again.") }); }
   }
 
   return <form className="auth-form" onSubmit={submit} noValidate>
