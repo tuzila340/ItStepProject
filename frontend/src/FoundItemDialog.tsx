@@ -10,29 +10,22 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import "./Dialog.css";
-import { useState } from "react";
 
 type AddEntryDialogProps = {
   onClose: () => void;
   onSave?: () => void | Promise<void>;
+  initialType?: "Found" | "Lost";
 };
 
 const addEntrySchema = yup.object({
-  amount: yup
-    .number()
-    .typeError("Enter a valid amount")
-    .moreThan(0, "Amount must be greater than zero")
-    .required("Amount is required"),
-  description: yup.string().trim().required("Description is required"),
-  date: yup
-    .string()
-    .required("Choose a date")
-    .matches(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date"),
+  title: yup.string().trim().required("Title is required"),
+  description: yup.string().trim(),
+  location: yup.string().trim().required("Location is required"),
   type: yup
     .mixed<"Found" | "Lost">()
     .oneOf(["Found", "Lost"], "Choose entry type")
     .required("Choose entry type"),
-  category: yup.number().nullable(),
+  category: yup.string().trim().required("Choose a category"),
 });
 
 type AddEntryFormData = yup.InferType<typeof addEntrySchema>;
@@ -45,16 +38,11 @@ const categories = [
   "Bags",
 ];
 
-function getTodayDateValue() {
-  const today = new Date();
-  const localToday = new Date(
-    today.getTime() - today.getTimezoneOffset() * 60_000,
-  );
-
-  return localToday.toISOString().slice(0, 10);
-}
-
-function FoundItemDialog({ onClose, onSave }: AddEntryDialogProps) {
+function FoundItemDialog({
+  onClose,
+  onSave,
+  initialType = "Found",
+}: AddEntryDialogProps) {
   const {
     register,
     handleSubmit,
@@ -65,32 +53,30 @@ function FoundItemDialog({ onClose, onSave }: AddEntryDialogProps) {
   } = useForm<AddEntryFormData>({
     resolver: yupResolver(addEntrySchema),
     defaultValues: {
-      date: getTodayDateValue(),
-      type: "Found",
-      category: 0,
+      type: initialType,
+      category: "",
     },
   });
   const selectedType = useWatch({ control, name: "type" });
-  const selectedCategory = useWatch({ control, name: "category" });
 
   const onSubmit = async (data: AddEntryFormData) => {
     try {
       await axios.post(
-        "http://localhost:5277/addEntry",
+        "http://localhost:5288/addItem",
         {
+          name: data.title,
           description: data.description,
-          amount: data.amount,
-          date: data.date,
-          type: data.type === "Found" ? 1 : 0,
-          categoryId: data.category ?? null,
+          itemCategory: data.category,
+          itemType: data.type,
+          itemLocation: data.location,
         },
         { withCredentials: true },
       );
       reset();
       await onSave?.();
       onClose();
-    } catch (err) {
-      console.error("Error sending message:", err.message);
+    } catch (err: unknown) {
+      console.error("Error saving item:", err);
     }
   };
 
@@ -158,21 +144,18 @@ function FoundItemDialog({ onClose, onSave }: AddEntryDialogProps) {
             <input
               type="text"
               id="itemTitle"
-              name="title"
-              required
+              {...register("title")}
               placeholder="e.g. Black Bellroy Leather Wallet"
             />
+            {errors.title && (
+              <span className="form-error">{errors.title.message}</span>
+            )}
           </div>
 
           <div className="form-grid-2">
             <div className="form-row">
               <label htmlFor="itemCategory">Category *</label>
-              <select
-                id="itemCategory"
-                name="category"
-                required
-                defaultValue=""
-              >
+              <select id="itemCategory" {...register("category")}>
                 <option value="" disabled>
                   Select a category
                 </option>
@@ -182,16 +165,21 @@ function FoundItemDialog({ onClose, onSave }: AddEntryDialogProps) {
                   </option>
                 ))}
               </select>
+              {errors.category && (
+                <span className="form-error">{errors.category.message}</span>
+              )}
             </div>
             <div className="form-row">
               <label htmlFor="itemLocation">Location / Area *</label>
               <input
                 type="text"
                 id="itemLocation"
-                name="location"
-                required
+                {...register("location")}
                 placeholder="e.g. Central Station, Platform 4"
               />
+              {errors.location && (
+                <span className="form-error">{errors.location.message}</span>
+              )}
             </div>
           </div>
 
@@ -199,11 +187,13 @@ function FoundItemDialog({ onClose, onSave }: AddEntryDialogProps) {
             <label htmlFor="itemDescription">Description *</label>
             <textarea
               id="itemDescription"
-              name="description"
               rows={3}
-              required
+              {...register("description")}
               placeholder="Include color, brand, approximate time, and distinguishing marks..."
             />
+            {errors.description && (
+              <span className="form-error">{errors.description.message}</span>
+            )}
           </div>
 
           <div className="modal-footer">

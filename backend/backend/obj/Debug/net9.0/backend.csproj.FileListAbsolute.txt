@@ -129,12 +129,6 @@
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets.build.json
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets.development.json
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets.build.endpoints.json
-/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.backend.Microsoft.AspNetCore.StaticWebAssets.props
-/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.backend.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
-/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.build.backend.props
-/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.buildMultiTargeting.backend.props
-/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.buildTransitive.backend.props
-/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets.pack.json
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/backend.csproj.Up2Date
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/backend.dll
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/refint/backend.dll
@@ -142,3 +136,9 @@
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/backend.genruntimeconfig.cache
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/ref/backend.dll
 /Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/bin/Debug/net9.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.backend.Microsoft.AspNetCore.StaticWebAssets.props
+/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.backend.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
+/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.build.backend.props
+/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.buildMultiTargeting.backend.props
+/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets/msbuild.buildTransitive.backend.props
+/Users/volodymyrstefanskyi/Documents/prog/ItStepProject/backend/backend/obj/Debug/net9.0/staticwebassets.pack.json

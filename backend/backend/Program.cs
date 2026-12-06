@@ -16,8 +16,18 @@ builder.Services
     })
     .AddEntityFrameworkStores<AppDbContext>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("frontend", policy =>
+        policy.WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
+});
+
 var app = builder.Build();
 
+app.UseCors("frontend");
 
 app.MapPost("/register", async (RegisterDto registerDto, UserManager<ApplicationUser> userManager) =>
 {
@@ -50,9 +60,35 @@ app.MapPost("/login", async (LoginDto loginDto, SignInManager<ApplicationUser> s
     return Results.Ok();
 });
 
+app.MapGet("/Item", async (AppDbContext dbContext) =>
+{
+    var items = await dbContext.Items.ToListAsync();
+    return Results.Ok(items);
+});
+
+app.MapPost("/addItem", async (AddItemDto addItemDto, AppDbContext dbContext) =>
+{
+    var newItem = new Item
+    {
+        Name = addItemDto.Name,
+        Description = addItemDto.Description,
+        ItemCategory = addItemDto.ItemCategory,
+        ItemType = addItemDto.ItemType,
+        ItemLocation = addItemDto.ItemLocation
+    };
+
+    dbContext.Items.Add(newItem);
+    await dbContext.SaveChangesAsync();
+
+    return Results.Ok();
+
+});
+
 app.Run();
 
 
 
 public record RegisterDto(string username, string email, string password);
 public record LoginDto(string username, string password);
+
+public record AddItemDto(string Name, string Description, string ItemCategory, string ItemType, string ItemLocation);

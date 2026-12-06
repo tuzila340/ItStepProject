@@ -5,17 +5,11 @@ import axios from "axios";
 
 type UserData = {
   id: number;
+  name: string;
   description: string;
-  amount: number;
-  categoryName: string | null;
-  date: string;
-  type: number;
-};
-
-type DashboardSummary = {
-  spentThisMonth: number;
-  leftToSpend: number;
-  entriesThisMonth: number;
+  itemCategory: string;
+  itemType: string;
+  itemLocation: string;
 };
 
 function App() {
@@ -23,16 +17,11 @@ function App() {
   const [reportType, setReportType] = useState<"lost" | "found">("found");
   const [data, setData] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const sortedData = [...data].sort((a, b) => {
-    const dateOrder = b.date.localeCompare(a.date);
-    return dateOrder !== 0 ? dateOrder : b.id - a.id;
-  });
 
   const fetchUserData = async () => {
     try {
       const response = await axios.get<UserData[]>(
-        "http://localhost:5277/userFinance",
+        "http://localhost:5288/Item",
         { withCredentials: true },
       );
       setData(response.data);
@@ -43,20 +32,9 @@ function App() {
       setIsLoading(false);
     }
   };
-  const fetchSummary = async () => {
-    try {
-      const response = await axios.get<DashboardSummary>(
-        "http://localhost:5277/dashboard-summary",
-        { withCredentials: true },
-      );
-      setSummary(response.data);
-    } catch (err) {
-      console.error("Error fetching dashboard summary:", err);
-    }
-  };
 
   const refreshData = async () => {
-    await Promise.all([fetchUserData(), fetchSummary()]);
+    await Promise.all([fetchUserData()]);
   };
 
   useEffect(() => {
@@ -74,9 +52,9 @@ function App() {
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -142,9 +120,9 @@ function App() {
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
@@ -165,9 +143,9 @@ function App() {
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                 <polyline points="22 4 12 14.01 9 11.01" />
@@ -269,19 +247,45 @@ function App() {
             </div>
           </div>
 
-          <div id="itemsGrid" className="items-grid"></div>
-
-          <div id="emptyState" className="empty-state hidden">
-            <div className="empty-icon">🔍</div>
-            <h3>No matching items found</h3>
-            <p>
-              Try adjusting your search keywords, changing the category, or
-              posting a new alert so others can keep an eye out.
-            </p>
-            <button className="btn btn-primary" /*onclick="resetFilters()"*/>
-              Reset Filters
-            </button>
+          {isLoading ? (
+            <p role="status">Loading items…</p>
+          ) : data.length === 0 ? (
+            <div id="emptyState" className="empty-state">
+              <div className="empty-icon">🔍</div>
+              <h3>No items reported yet</h3>
+              <p>New lost and found reports will appear here.</p>
+            </div>
+          ) : (
+          <div id="itemsGrid" className="items-grid">
+            {data.map((item) => (
+              <div key={item.id} className="item-card">
+                <div className="item-card-header">
+                  <span
+                    className={`badge ${
+                      item.itemType === "Lost" ? "badge-lost" : "badge-found"
+                    }`}
+                  >
+                    {item.itemType}
+                  </span>
+                </div>
+                <h3 className="item-title">{item.name}</h3>
+                <p>{item.description}</p>
+                <p className="item-category">
+                  {item.itemCategory === "Documents"
+                    ? "Documents & IDs"
+                    : item.itemCategory}
+                </p>
+                <p className="item-location">{item.itemLocation}</p>
+                <button
+                  className="btn btn-outline btn-sm"
+                  // onclick="openClaimModal(item.id)"
+                >
+                  View Details
+                </button>
+              </div>
+            ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -376,9 +380,9 @@ function App() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -480,8 +484,9 @@ function App() {
       <div id="toast" className="toast hidden"></div>
       {isReportDialogOpen && (
         <FoundItemDialog
-          initialType={reportType}
+          initialType={reportType === "lost" ? "Lost" : "Found"}
           onClose={() => setIsReportDialogOpen(false)}
+          onSave={refreshData}
         />
       )}
     </>

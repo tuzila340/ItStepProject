@@ -5,4 +5,7 @@ public class Item
     public int Id { get; set; }
     public string Name { get; set; }
     public string Description { get; set; }
+    public string ItemType { get; set; }
+    public string ItemCategory { get; set; }
+    public string ItemLocation { get; set; }
 }
