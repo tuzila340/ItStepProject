@@ -1,6 +1,67 @@
 import "./App.css";
+import FoundItemDialog from "./FoundItemDialog";
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+type UserData = {
+  id: number;
+  description: string;
+  amount: number;
+  categoryName: string | null;
+  date: string;
+  type: number;
+};
+
+type DashboardSummary = {
+  spentThisMonth: number;
+  leftToSpend: number;
+  entriesThisMonth: number;
+};
 
 function App() {
+  const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+  const [reportType, setReportType] = useState<"lost" | "found">("found");
+  const [data, setData] = useState<UserData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const sortedData = [...data].sort((a, b) => {
+    const dateOrder = b.date.localeCompare(a.date);
+    return dateOrder !== 0 ? dateOrder : b.id - a.id;
+  });
+
+  const fetchUserData = async () => {
+    try {
+      const response = await axios.get<UserData[]>(
+        "http://localhost:5277/userFinance",
+        { withCredentials: true },
+      );
+      setData(response.data);
+    } catch (err) {
+      setData([]);
+      console.error("Error fetching user entries:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const fetchSummary = async () => {
+    try {
+      const response = await axios.get<DashboardSummary>(
+        "http://localhost:5277/dashboard-summary",
+        { withCredentials: true },
+      );
+      setSummary(response.data);
+    } catch (err) {
+      console.error("Error fetching dashboard summary:", err);
+    }
+  };
+
+  const refreshData = async () => {
+    await Promise.all([fetchUserData(), fetchSummary()]);
+  };
+
+  useEffect(() => {
+    refreshData();
+  }, []);
   return (
     <>
       <header className="navbar">
@@ -32,8 +93,24 @@ function App() {
           </nav>
 
           <div className="nav-actions">
-            <button className="btn btn-outline">Report Lost</button>
-            <button className="btn btn-primary">+ Post Found Item</button>
+            <button
+              className="btn btn-outline"
+              onClick={() => {
+                setReportType("lost");
+                setIsReportDialogOpen(true);
+              }}
+            >
+              Report Lost
+            </button>
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                setReportType("found");
+                setIsReportDialogOpen(true);
+              }}
+            >
+              + Post Found Item
+            </button>
           </div>
         </div>
       </header>
@@ -54,7 +131,10 @@ function App() {
           <div className="hero-cta-group">
             <button
               className="btn btn-primary btn-lg"
-              // onclick="openPostModal('lost')"
+              onClick={() => {
+                setReportType("lost");
+                setIsReportDialogOpen(true);
+              }}
             >
               <svg
                 width="18"
@@ -74,7 +154,10 @@ function App() {
             </button>
             <button
               className="btn btn-secondary btn-lg"
-              // onClick="openPostModal('found')"
+              onClick={() => {
+                setReportType("found");
+                setIsReportDialogOpen(true);
+              }}
             >
               <svg
                 width="18"
@@ -342,106 +425,6 @@ function App() {
       </footer>
 
       <div
-        id="postModal"
-        className="modal-backdrop hidden"
-        /*onclick="closeModalOnBackdrop(event, 'postModal')"*/
-      >
-        <div className="modal-card">
-          <div className="modal-header">
-            <h3 id="postModalTitle">Report a Lost or Found Item</h3>
-            <button
-              className="icon-close"
-              /*onclick="closeModal('postModal')"*/
-              aria-label="Close"
-            >
-              ✕
-            </button>
-          </div>
-          <form id="postForm" /*onsubmit="handlePostSubmit(event)"*/>
-            <div className="form-row">
-              <label>Report Type</label>
-              <div className="radio-group">
-                <label className="radio-pill">
-                  <input type="radio" name="reportType" value="lost" checked />
-                  <span>Lost Item</span>
-                </label>
-                <label className="radio-pill">
-                  <input type="radio" name="reportType" value="found" />
-                  <span>Found Item</span>
-                </label>
-              </div>
-            </div>
-
-            <div className="form-row">
-              <label /*for="itemTitle"*/>Item Title *</label>
-              <input
-                type="text"
-                id="itemTitle"
-                required
-                placeholder="e.g. Black Bellroy Leather Wallet"
-              />
-            </div>
-
-            <div className="form-grid-2">
-              <div className="form-row">
-                <label /*for="itemCategory"*/>Category *</label>
-                <select id="itemCategory" required>
-                  <option value="Electronics">Electronics</option>
-                  <option value="Keys & Wallets">Keys &amp; Wallets</option>
-                  <option value="Pets">Pets</option>
-                  <option value="Documents">Documents &amp; IDs</option>
-                  <option value="Bags">Bags &amp; Luggage</option>
-                </select>
-              </div>
-              <div className="form-row">
-                <label /*for="itemLocation"*/>Location / Area *</label>
-                <input
-                  type="text"
-                  id="itemLocation"
-                  required
-                  placeholder="e.g. Central Station, Platform 4"
-                />
-              </div>
-            </div>
-
-            <div className="form-row">
-              <label /*for="itemDescription"*/>Description *</label>
-              <textarea
-                id="itemDescription"
-                /*rows="3"*/
-                required
-                placeholder="Include color, brand, approximate time, and distinguishing marks..."
-              ></textarea>
-            </div>
-
-            <div className="form-row">
-              <label /*for="itemQuestion"*/>
-                Ownership Verification Question (Optional)
-              </label>
-              <input
-                type="text"
-                id="itemQuestion"
-                placeholder="e.g. What name is on the library card inside?"
-              />
-            </div>
-
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn btn-outline"
-                /*onclick="closeModal('postModal')"*/
-              >
-                Cancel
-              </button>
-              <button type="submit" className="btn btn-primary">
-                Publish Report
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div
         id="claimModal"
         className="modal-backdrop hidden"
         /*onclick="closeModalOnBackdrop(event, 'claimModal')"*/
@@ -495,6 +478,12 @@ function App() {
         </div>
       </div>
       <div id="toast" className="toast hidden"></div>
+      {isReportDialogOpen && (
+        <FoundItemDialog
+          initialType={reportType}
+          onClose={() => setIsReportDialogOpen(false)}
+        />
+      )}
     </>
   );
 }
