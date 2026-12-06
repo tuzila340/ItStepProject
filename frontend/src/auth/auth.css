@@ -1,0 +1,73 @@
+.auth-overlay {
+  background: rgba(15, 23, 42, .56);
+  backdrop-filter: blur(7px);
+}
+
+.auth-dialog {
+  width: min(100% - 32px, 460px) !important;
+  max-width: 460px !important;
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  gap: 20px !important;
+  padding: 36px !important;
+  border: 1px solid rgba(226, 232, 240, .9);
+  border-radius: 24px !important;
+  background: var(--surface, #fff) !important;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, .2);
+  color: var(--text-main, #0f172a) !important;
+  font-family: "Geist Variable", Inter, sans-serif;
+}
+
+.auth-dialog > button[data-slot="dialog-close"] {
+  top: 16px !important;
+  right: 16px !important;
+  border-radius: 10px;
+  color: #64748b;
+}
+
+.auth-header { align-items: center; gap: 10px !important; text-align: center; }
+.auth-mark {
+  display: grid; width: 48px; height: 48px; place-items: center;
+  border-radius: 15px; background: #0f172a; color: #fff;
+  font-size: 23px; font-weight: 750; box-shadow: 0 8px 18px rgba(15, 23, 42, .16);
+}
+.auth-title { margin-top: 5px; font-size: 25px !important; font-weight: 750 !important; letter-spacing: -.04em; }
+.auth-description { max-width: 330px; line-height: 1.5 !important; color: #64748b !important; }
+.auth-form-transition { animation: auth-enter .2s ease-out; }
+@keyframes auth-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.auth-form { display: grid; gap: 16px; }
+.auth-field { display: grid; gap: 7px; color: #334155; font-size: 13px; font-weight: 650; }
+.auth-field input {
+  width: 100%; min-width: 0; height: 46px; padding: 0 13px;
+  border: 1px solid #dbe2ea; border-radius: 11px; outline: none;
+  background: #fff; color: #0f172a; font: inherit; font-size: 14px; font-weight: 400;
+  transition: border-color .16s, box-shadow .16s;
+}
+.auth-field input::placeholder { color: #94a3b8; }
+.auth-field input:focus { border-color: #475569; box-shadow: 0 0 0 3px rgba(71, 85, 105, .12); }
+.auth-field input[aria-invalid="true"] { border-color: #dc2626; }
+.auth-password-wrap { position: relative; display: block; }
+.auth-password-wrap input { padding-right: 46px; }
+.auth-eye { position: absolute; top: 50%; right: 8px; display: grid; width: 32px; height: 32px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; }
+.auth-eye:hover { background: #f1f5f9; color: #0f172a; }
+.auth-error { color: #b91c1c; font-size: 12px; font-weight: 450; }
+.auth-success { display: flex; align-items: center; gap: 8px; color: #047857; font-size: 13px; }
+.auth-submit { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; margin-top: 2px; border: 0; border-radius: 12px; background: #0f172a; color: white; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: background .15s, transform .15s; }
+.auth-submit:hover:not(:disabled) { transform: translateY(-1px); background: #1e293b; }
+.auth-submit:focus-visible, .auth-eye:focus-visible, .auth-switch button:focus-visible { outline: 3px solid rgba(59, 130, 246, .4); outline-offset: 2px; }
+.auth-submit:disabled { cursor: default; opacity: .8; }
+.auth-spinner { animation: auth-spin .8s linear infinite; }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+.auth-switch { margin: 0; color: #64748b; text-align: center; font-size: 13px; }
+.auth-switch button { padding: 2px 3px; border: 0; background: transparent; color: #0f172a; font: inherit; font-weight: 700; cursor: pointer; }
+.auth-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.auth-mock-note { margin: -8px 0 0; color: #94a3b8; text-align: center; font-size: 11px; line-height: 1.5; }
+
+@media (max-width: 520px) {
+  .auth-dialog { width: calc(100% - 24px) !important; padding: 30px 22px 24px !important; border-radius: 20px !important; }
+  .auth-title { font-size: 22px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-form-transition { animation: none; }
+  .auth-spinner { animation-duration: 1.8s; }
+}

@@ -2,6 +2,9 @@ import "./App.css";
 import FoundItemDialog from "./FoundItemDialog";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { UserRound } from "lucide-react";
+import AuthDialog from "./auth/AuthDialog";
+import type { AuthMode } from "./auth/types";
 
 type UserData = {
   id: number;
@@ -14,6 +17,9 @@ type UserData = {
 
 function App() {
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [reportType, setReportType] = useState<"lost" | "found">("found");
   const [data, setData] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,6 +77,29 @@ function App() {
           </nav>
 
           <div className="nav-actions">
+            {!isAuthenticated ? (
+              <button className="btn btn-primary" onClick={() => setAuthMode("login")}>Sign In</button>
+            ) : (
+              <div className="profile-menu-wrap">
+                <button
+                  className="profile-icon-button"
+                  type="button"
+                  aria-label="User menu"
+                  aria-expanded={isProfileMenuOpen}
+                  onClick={() => setIsProfileMenuOpen((open) => !open)}
+                >
+                  <UserRound size={22} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+                {isProfileMenuOpen && (
+                  <div className="profile-menu">
+                    <button type="button" onClick={() => {
+                      setIsAuthenticated(false);
+                      setIsProfileMenuOpen(false);
+                    }}>Sign Out</button>
+                  </div>
+                )}
+              </div>
+            )}
             <button
               className="btn btn-outline"
               onClick={() => {
@@ -489,6 +518,11 @@ function App() {
           onSave={refreshData}
         />
       )}
+      {authMode && <AuthDialog initialMode={authMode} onClose={() => setAuthMode(null)} onSuccess={() => {
+        setIsAuthenticated(true);
+        setIsProfileMenuOpen(false);
+        setAuthMode(null);
+      }} />}
     </>
   );
 }

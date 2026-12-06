@@ -182,3 +182,61 @@
     border-right-color: var(--border);
   }
 }
+.profile-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.profile-icon-button {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #fff;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
+}
+
+.profile-icon-button:hover {
+  background: #1e293b;
+  transform: translateY(-1px);
+}
+
+.profile-icon-button:focus-visible,
+.profile-menu button:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, .4);
+  outline-offset: 2px;
+}
+
+.profile-menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 144px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.profile-menu button {
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-menu button:hover { background: var(--surface-muted); }
