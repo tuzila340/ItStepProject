@@ -32,6 +32,7 @@ function App() {
   const [data, setData] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<ItemFilter>("All");
+  const [searchText, setSearchText] = useState("");
   const sortedData = [...data].sort((a, b) => {
     const typeOrder = { Lost: 0, Found: 1 };
     return typeOrder[a.itemType] - typeOrder[b.itemType];
@@ -64,10 +65,14 @@ function App() {
       });
   }, []);
 
-  const visibleData =
-    activeFilter === "All"
-      ? sortedData
-      : sortedData.filter((item) => item.itemType === activeFilter);
+  const visibleData = sortedData
+    .filter((item) => {
+      if (activeFilter === "All") return true;
+      return item.itemType === activeFilter;
+    })
+    .filter((item) =>
+      item.name.toLowerCase().includes(searchText.trim().toLowerCase()),
+    );
   return (
     <>
       <header className="navbar">
@@ -162,10 +167,6 @@ function App() {
 
       <section className="hero">
         <div className="container hero-inner">
-          <div className="hero-badge">
-            <span className="dot"></span>
-            <span>Over 14,200 items reunited with their owners</span>
-          </div>
           <h1>Reuniting lost belongings with the people who miss them.</h1>
           <p className="hero-subtitle">
             Search thousands of verified lost and found reports across your
@@ -223,42 +224,15 @@ function App() {
 
           <div className="search-box">
             <div className="search-field">
-              {/* <label for="searchInput">What are you looking for?</label> */}
               <input
                 type="text"
                 id="searchInput"
-                placeholder="e.g. AirPods Pro, leather wallet, golden retriever..."
-                // oninput="filterItems()"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder="e.g. AirPods Pro, leather wallet..."
               />
             </div>
             <div className="search-divider"></div>
-            <div className="search-field">
-              <label /*for="categoryFilter"*/>Category</label>
-              <select id="categoryFilter" /*onchange="filterItems()"*/>
-                <option value="all">All Categories</option>
-                <option value="Electronics">Electronics</option>
-                <option value="Keys & Wallets">Keys &amp; Wallets</option>
-                <option value="Pets">Pets</option>
-                <option value="Documents">Documents &amp; IDs</option>
-                <option value="Bags">Bags &amp; Luggage</option>
-              </select>
-            </div>
-            <div className="search-divider"></div>
-            <div className="search-field">
-              {/* <label for="locationFilter">Location</label> */}
-              <input
-                type="text"
-                id="locationFilter"
-                placeholder="City, subway line, park..."
-                // oninput="filterItems()"
-              />
-            </div>
-            <button
-              className="btn btn-primary search-submit"
-              // onclick="filterItems()"
-            >
-              Search
-            </button>
           </div>
 
           <div className="hero-stats">
@@ -332,15 +306,16 @@ function App() {
                       {item.itemType}
                     </span>
                   </div>
-                  <h3 className="item-title">{item.name}</h3>
+                  <h3 className="item-title">What: {item.name}</h3>
                   <p>{item.description}</p>
                   <p className="item-category">
+                    Category:{" "}
                     {item.itemCategory === "Documents"
                       ? "Documents & IDs"
                       : item.itemCategory}
                   </p>
-                  <p className="item-location">{item.itemLocation}</p>
-                  <p className="item-author">Автор: {item.authorName}</p>
+                  <p className="item-location">Location: {item.itemLocation}</p>
+                  <p className="item-author">Author: {item.authorName}</p>
                   <button
                     className="btn btn-outline btn-sm"
                     // onclick="openClaimModal(item.id)"
@@ -468,22 +443,8 @@ function App() {
               <a href="#safety">Safety Guidelines</a>
             </div>
             <div>
-              <h4>Categories</h4>
-              <a href="#listings" /*onclick="quickCategory('Electronics')"*/>
-                Electronics
-              </a>
-              <a href="#listings" /*onclick="quickCategory('Keys & Wallets')*/>
-                Keys &amp; Wallets
-              </a>
-              <a href="#listings" /*onclick="quickCategory('Pets')*/>
-                Lost Pets
-              </a>
-            </div>
-            <div>
               <h4>Support</h4>
               <a href="#safety">Safe Exchange Zones</a>
-              <a href="#safety">Report Abuse</a>
-              <a href="#safety">Privacy Policy</a>
             </div>
           </div>
         </div>
