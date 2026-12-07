@@ -28,6 +28,7 @@ const addEntrySchema = yup.object({
     .oneOf(["Found", "Lost"], "Choose entry type")
     .required("Choose entry type"),
   category: yup.string().trim().required("Choose a category"),
+  imageUrl: yup.string().trim().url("Image URL must be a valid URL").nullable(),
 });
 
 type AddEntryFormData = yup.InferType<typeof addEntrySchema>;
@@ -71,6 +72,7 @@ function FoundItemDialog({
           itemCategory: data.category,
           itemType: data.type,
           itemLocation: data.location,
+          imageUrl: data.imageUrl || null,
         },
         { withCredentials: true },
       );
@@ -151,6 +153,19 @@ function FoundItemDialog({
             />
             {errors.title && (
               <span className="form-error">{errors.title.message}</span>
+            )}
+          </div>
+
+          <div className="form-row">
+            <label htmlFor="itemTitle">Image URL</label>
+            <input
+              type="text"
+              id="itemImageUrl"
+              {...register("imageUrl")}
+              placeholder="e.g. https://example.com/image.jpg"
+            />
+            {errors.imageUrl && (
+              <span className="form-error">{errors.imageUrl.message}</span>
             )}
           </div>
 

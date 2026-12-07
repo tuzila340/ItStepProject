@@ -114,6 +114,8 @@ app.MapGet("/Item", async (AppDbContext dbContext) =>
             item.ItemType,
             item.ItemCategory,
             item.ItemLocation,
+            item.User.UserName,
+            item.ImageUrl,
             AuthorName = item.User.UserName
         })
         .ToListAsync();
@@ -137,6 +139,7 @@ app.MapPost("/addItem", async (
         ItemCategory = dto.ItemCategory,
         ItemType = dto.ItemType,
         ItemLocation = dto.ItemLocation,
+        ImageUrl = dto.ImageUrl,
         UserId = user.Id,
     });
 
@@ -151,4 +154,4 @@ app.Run();
 public record RegisterDto(string email, string password);
 public record LoginDto(string email, string password);
 
-public record AddItemDto(string Name, string Description, string ItemCategory, string ItemType, string ItemLocation);
+public record AddItemDto(string Name, string Description, string ItemCategory, string ItemType, string ItemLocation,  string ImageUrl);

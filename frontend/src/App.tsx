@@ -20,6 +20,7 @@ type UserData = {
   itemType: ItemType;
   itemLocation: string;
   authorName: string;
+  imageUrl?: string;
 };
 
 const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:5288";
@@ -300,6 +301,13 @@ function App() {
               {visibleData.map((item) => (
                 <div key={item.id} className="item-card">
                   <div className="item-card-header">
+                    {item.imageUrl && (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="item-image"
+                      />
+                    )}
                     <h3 className="item-title item-card-title">{item.name}</h3>
                     <span
                       className={`badge ${

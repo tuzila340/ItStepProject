@@ -9,5 +9,6 @@ public class Item
     public string ItemCategory { get; set; }
     public string ItemLocation { get; set; }
     public string UserId { get; set; }
+    public string ImageUrl { get; set; }
     public ApplicationUser User { get; set; }
 }

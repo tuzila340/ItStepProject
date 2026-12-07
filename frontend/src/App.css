@@ -240,3 +240,20 @@
 }
 
 .profile-menu button:hover { background: var(--surface-muted); }
+
+.item-card .item-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-card .item-image {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f1f5f9;
+}
