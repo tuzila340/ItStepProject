@@ -6,6 +6,7 @@ import { UserRound } from "lucide-react";
 import AuthDialog from "./auth/AuthDialog";
 import { getCurrentUser, logout } from "./auth/authApi";
 import type { AuthMode } from "./auth/types";
+import ItemDetailsDialog from "./ItemDetailsDialog";
 
 type ItemType = "Lost" | "Found";
 
@@ -30,6 +31,7 @@ function App() {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [reportType, setReportType] = useState<"lost" | "found">("found");
   const [data, setData] = useState<UserData[]>([]);
+  const [selectedItem, setSelectedItem] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<ItemFilter>("All");
   const [searchText, setSearchText] = useState("");
@@ -298,6 +300,7 @@ function App() {
               {visibleData.map((item) => (
                 <div key={item.id} className="item-card">
                   <div className="item-card-header">
+                    <h3 className="item-title item-card-title">{item.name}</h3>
                     <span
                       className={`badge ${
                         item.itemType === "Lost" ? "badge-lost" : "badge-found"
@@ -306,7 +309,6 @@ function App() {
                       {item.itemType}
                     </span>
                   </div>
-                  <h3 className="item-title">What: {item.name}</h3>
                   <p>{item.description}</p>
                   <p className="item-category">
                     Category:{" "}
@@ -314,11 +316,13 @@ function App() {
                       ? "Documents & IDs"
                       : item.itemCategory}
                   </p>
-                  <p className="item-location">Location: {item.itemLocation}</p>
-                  <p className="item-author">Author: {item.authorName}</p>
+<p className="item-location">Location: {item.itemLocation}</p>
+<p className="item-author">Posted by: {item.authorName}</p>
+
+
                   <button
                     className="btn btn-outline btn-sm"
-                    // onclick="openClaimModal(item.id)"
+                    onClick={() => setSelectedItem(item)}
                   >
                     View Details
                   </button>
@@ -513,6 +517,12 @@ function App() {
           initialType={reportType === "lost" ? "Lost" : "Found"}
           onClose={() => setIsReportDialogOpen(false)}
           onSave={refreshData}
+        />
+      )}
+      {selectedItem && (
+        <ItemDetailsDialog
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
         />
       )}
       {authMode && (
