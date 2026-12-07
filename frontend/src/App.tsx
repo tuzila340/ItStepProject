@@ -7,12 +7,16 @@ import AuthDialog from "./auth/AuthDialog";
 import { getCurrentUser, logout } from "./auth/authApi";
 import type { AuthMode } from "./auth/types";
 
+type ItemType = "Lost" | "Found";
+
+type ItemFilter = "All" | ItemType;
+
 type UserData = {
   id: number;
   name: string;
   description: string;
   itemCategory: string;
-  itemType: string;
+  itemType: ItemType;
   itemLocation: string;
   authorName: string;
 };
@@ -27,6 +31,11 @@ function App() {
   const [reportType, setReportType] = useState<"lost" | "found">("found");
   const [data, setData] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState<ItemFilter>("All");
+  const sortedData = [...data].sort((a, b) => {
+    const typeOrder = { Lost: 0, Found: 1 };
+    return typeOrder[a.itemType] - typeOrder[b.itemType];
+  });
 
   const fetchUserData = async () => {
     try {
@@ -54,6 +63,11 @@ function App() {
         console.error("Error restoring authentication:", err);
       });
   }, []);
+
+  const visibleData =
+    activeFilter === "All"
+      ? sortedData
+      : sortedData.filter((item) => item.itemType === activeFilter);
   return (
     <>
       <header className="navbar">
@@ -277,23 +291,20 @@ function App() {
             </div>
             <div className="status-tabs" role="tablist">
               <button
-                className="tab-btn active"
-                data-status="all"
-                // onclick="setStatusTab('all', this)"
+                className={`tab-btn ${activeFilter === "All" ? "active" : ""}`}
+                onClick={() => setActiveFilter("All")}
               >
                 All Reports
               </button>
               <button
-                className="tab-btn"
-                data-status="lost"
-                // onclick="setStatusTab('lost', this)"
+                className={`tab-btn ${activeFilter === "Lost" ? "active" : ""}`}
+                onClick={() => setActiveFilter("Lost")}
               >
                 Lost Items
               </button>
               <button
-                className="tab-btn"
-                data-status="found"
-                // onclick="setStatusTab('found', this)"
+                className={`tab-btn ${activeFilter === "Found" ? "active" : ""}`}
+                onClick={() => setActiveFilter("Found")}
               >
                 Found Items
               </button>
@@ -302,7 +313,7 @@ function App() {
 
           {isLoading ? (
             <p role="status">Loading items…</p>
-          ) : data.length === 0 ? (
+          ) : visibleData.length === 0 ? (
             <div id="emptyState" className="empty-state">
               <div className="empty-icon">🔍</div>
               <h3>No items reported yet</h3>
@@ -310,7 +321,7 @@ function App() {
             </div>
           ) : (
             <div id="itemsGrid" className="items-grid">
-              {data.map((item) => (
+              {visibleData.map((item) => (
                 <div key={item.id} className="item-card">
                   <div className="item-card-header">
                     <span
