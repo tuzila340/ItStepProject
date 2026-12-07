@@ -309,16 +309,14 @@ function App() {
                       {item.itemType}
                     </span>
                   </div>
-                  <p>{item.description}</p>
                   <p className="item-category">
                     Category:{" "}
                     {item.itemCategory === "Documents"
                       ? "Documents & IDs"
                       : item.itemCategory}
                   </p>
-<p className="item-location">Location: {item.itemLocation}</p>
-<p className="item-author">Posted by: {item.authorName}</p>
-
+                  <p className="item-location">Location: {item.itemLocation}</p>
+                  <p className="item-author">Posted by: {item.authorName}</p>
 
                   <button
                     className="btn btn-outline btn-sm"
